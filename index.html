@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Steal a Brainrot Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;
+    --panel:#121721;
+    --card:#161c27;
+    --accent:#ff7a18;
+    --text:#e6edf3;
+    --muted:#9aa4b2;
+    --gold:#ffd166;
+    --purple:#a78bfa;
+    --cyan:#67e8f9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 800px at 10% -10%,rgba(167,139,250,.15),transparent) , radial-gradient(1000px 700px at 110% 10%,rgba(255,209,102,.12),transparent), var(--bg); color:var(--text); font-family: Nunito, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; min-height:100vh}
+  header{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 20px; background:rgba(18,23,33,.9); backdrop-filter: blur(6px); border-bottom:1px solid #1f2632}
+  header h1{margin:0; font:800 20px/1.1 Montserrat, system-ui; letter-spacing:.3px}
+  .actions{display:flex; gap:10px}
+  .btn{border:0; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease, opacity .2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#ffb224); color:#1b1f2a; box-shadow:0 6px 18px rgba(255,140,40,.25)}
+  .btn-ghost{background:#1b2230; color:var(--text); border:1px solid #253043}
+  .container{max-width:1200px; margin:0 auto; padding:22px}
+  .grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:18px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)); border:1px solid #243047; border-radius:16px; padding:14px; position:relative; overflow:hidden; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; cursor:pointer}
+  .card:hover{transform:translateY(-3px); box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  .card .img{height:150px; border-radius:12px; background:#0e131c center/cover no-repeat; margin-bottom:10px}
+  .title{font:700 16px/1.25 Montserrat; margin:6px 0 4px}
+  .muted{color:var(--muted); font-size:13px}
+  .price{font:800 16px/1 Montserrat; margin-top:8px}
+  .badge{position:absolute; top:10px; right:10px; padding:6px 10px; border-radius:999px; font:700 12px/1 Montserrat; letter-spacing:.4px}
+  .rarity-rarest{box-shadow:0 0 0 2px rgba(255,209,102,.35) inset}
+  .rarity-rarest:hover{box-shadow:0 0 0 2px rgba(255,209,102,.55) inset, 0 0 22px rgba(255,209,102,.25)}
+  .rarity-epic{box-shadow:0 0 0 2px rgba(167,139,250,.35) inset}
+  .rarity-epic:hover{box-shadow:0 0 0 2px rgba(167,139,250,.55) inset, 0 0 22px rgba(167,139,250,.25)}
+  .rarity-common{box-shadow:0 0 0 2px rgba(103,232,249,.35) inset}
+  .rarity-common:hover{box-shadow:0 0 0 2px rgba(103,232,249,.55) inset, 0 0 22px rgba(103,232,249,.25)}
+  .badge.gold{background:rgba(255,209,102,.2); color:#ffd166; border:1px solid rgba(255,209,102,.4)}
+  .badge.purple{background:rgba(167,139,250,.2); color:#c4b5fd; border:1px solid rgba(167,139,250,.45)}
+  .badge.cyan{background:rgba(103,232,249,.2); color:#a5f3fc; border:1px solid rgba(103,232,249,.45)}
+
+  /* Modals */
+  .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(7,10,14,.65); backdrop-filter: blur(3px); z-index:100}
+  .modal .panel{width:min(520px, 90vw); background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid #27334a; border-radius:16px; padding:16px 16px 18px; position:relative}
+  .modal .panel h3{margin:6px 0 10px; font:700 18px Montserrat}
+  .panel .close{position:absolute; right:12px; top:10px; background:#1a2232; border:1px solid #2a3a56; color:#cbd5e1; border-radius:10px; padding:6px 10px; cursor:pointer}
+
+  .row{display:grid; grid-template-columns: 110px 1fr; gap:10px; align-items:center}
+  .panel img{width:100%; border-radius:12px; background:#0e131c; height:200px; object-fit:cover}
+  .inputs input, .inputs select, .inputs textarea{width:100%; background:#0f1520; border:1px solid #243250; color:var(--text); border-radius:10px; padding:10px 12px; outline:none}
+  .inputs textarea{min-height:70px; resize:vertical}
+  .section{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)); border:1px solid #23314a; border-radius:14px; padding:14px; margin:18px 0}
+  .section h4{margin:0 0 10px; font:700 14px Montserrat; letter-spacing:.3px}
+  .pill{display:inline-block; padding:8px 12px; border-radius:999px; background:#1a2232; border:1px solid #26344e; font-weight:700}
+
+  /* Owner & Quick Settings (locked) */
+  .owner-wrap{display:none; grid-template-columns: 1fr; gap:16px}
+  @media (min-width: 980px){ .owner-wrap{grid-template-columns: 1.2fr .8fr} }
+  .owner, .qset{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid #27334a; border-radius:14px; padding:16px; display:block}
+  .owner h3, .qset h3{margin:0 0 10px; font:700 18px Montserrat}
+  .owner .closeX{float:right; cursor:pointer; padding:4px 8px; border-radius:8px; background:#1a2232; border:1px solid #2a3a56}
+  .add-form{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+  .add-form textarea{grid-column: 1 / -1}
+  .add-form .btn{grid-column: 1 / -1}
+  .manage-list{display:grid; gap:10px; max-height:240px; overflow:auto}
+  .manage-item{display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:center; padding:8px; border:1px solid #243250; border-radius:10px}
+
+  .footer-note{color:#8b95a7; font-size:12px; margin-top:6px}
+  a.link{color:#93c5fd}
+</style>
+</head>
+<body>
+  <header>
+    <h1>Steal a Brainrot Shop</h1>
+    <div class="actions">
+      <button class="btn btn-ghost" id="contactBtn">Contact Owner</button>
+      <button class="btn btn-primary" id="ownerBtn">Owner Panel</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="grid" class="grid"></div>
+
+    <!-- Owner / Quick Settings (hidden until password) -->
+    <div class="owner-wrap" id="ownerArea">
+      <section class="owner" id="ownerPanel">
+        <h3>Owner Panel <span class="closeX" id="closeOwner">✕</span></h3>
+        <div class="section">
+          <h4>Add Brainrot</h4>
+          <div class="add-form inputs">
+            <input id="addName" placeholder="Name *" />
+            <input id="addPrice" placeholder="Price (number) *" type="number" min="0" step="0.01" />
+            <input id="addSpeed" placeholder="Speed e.g. 22M/s *" />
+            <select id="addRarity">
+              <option value="rarest">Rarest (Gold)</option>
+              <option value="epic">Epic (Purple)</option>
+              <option value="common" selected>Common (Cyan)</option>
+            </select>
+            <input id="addImage" placeholder="Image URL *" />
+            <textarea id="addDesc" placeholder="Description (optional)"></textarea>
+            <button class="btn btn-primary" id="addBtn">Add to Shop</button>
+          </div>
+          <div class="footer-note">New cards are saved and auto-sorted by rarity.</div>
+        </div>
+
+        <div class="section">
+          <h4>Manage Items</h4>
+          <div id="manageList" class="manage-list"></div>
+        </div>
+      </section>
+
+      <section class="qset" id="quickSettings">
+        <h3>Quick Settings</h3>
+        <div class="inputs" style="display:grid; gap:10px">
+          <input id="cashLink" placeholder="Cash App link" />
+          <input id="payLink" placeholder="PayPal link" />
+          <input id="hookLink" placeholder="Discord Webhook URL (for purchase pings)" />
+          <button class="btn btn-ghost" id="saveSettings">Save Settings</button>
+          <div class="footer-note">Settings and items are saved in your browser. You can change them any time.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Product Modal -->
+  <div class="modal" id="productModal" aria-hidden="true">
+    <div class="panel">
+      <button class="close" id="closeProduct">Close</button>
+      <div class="row" style="margin-bottom:12px">
+        <div><img id="modalImg" alt="brainrot"></div>
+        <div>
+          <h3 id="modalTitle">Item</h3>
+          <div class="pill" id="modalRarity">RARITY</div>
+          <div class="muted" id="modalSpeed" style="margin-top:8px"></div>
+          <div class="price" id="modalPrice" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="section">
+        <h4>Description</h4>
+        <div class="muted" id="modalDesc"></div>
+      </div>
+      <div class="section">
+        <h4>Buyer Info</h4>
+        <div class="inputs" style="display:grid; grid-template-columns:1fr 1fr; gap:10px">
+          <input id="buyerRoblox" placeholder="Roblox username *">
+          <input id="buyerDiscord" placeholder="Discord name (optional)">
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <a class="btn btn-ghost" id="cashLinkBtn" target="_blank" rel="noopener">Cash App</a>
+        <a class="btn btn-ghost" id="payLinkBtn" target="_blank" rel="noopener">PayPal</a>
+        <button class="btn btn-primary" id="buyBtn">Buy (send & notify)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div class="modal" id="contactModal" aria-hidden="true">
+    <div class="panel">
+      <button class="close" id="closeContact">Close</button>
+      <h3>Contact Owner</h3>
+      <p class="muted">Fastest help in Discord. Create a ticket after purchase.</p>
+      <p><a class="link" href="https://discord.gg/NHFva6XV" target="_blank" rel="noopener">Join Discord Server</a></p>
+    </div>
+  </div>
+
+  <audio id="ding" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_0ee4b04076.mp3?filename=correct-2-46134.mp3"></audio>
+
+<script>
+// ====== CONFIG & STORAGE ======
+const OWNER_PASS = "Ilovegod77";
+const LS_ITEMS = "brainrot_items_v4";
+const LS_SETTINGS = "brainrot_settings_v4";
+const rarityOrder = { "rarest": 0, "epic": 1, "common": 2 };
+
+let settings = JSON.parse(localStorage.getItem(LS_SETTINGS) || "null") || {
+  cash: "https://cash.app/$zzzKashhh",
+  paypal: "https://www.paypal.me/jcashhz",
+  webhook: ""
+};
+
+// Preload if empty
+let items = JSON.parse(localStorage.getItem(LS_ITEMS) || "null") || [
+  {name:"Los Combinaciones", price:25, speed:"22M/s", rarity:"rarest", image:"https://placehold.co/600x400?text=Los+Combinaciones", desc:"The rarest find. Golden aura."},
+  {name:"La Grande", price:20, speed:"10M/s", rarity:"epic", image:"https://placehold.co/600x400?text=La+Grande", desc:"Big boost, purple energy."},
+  {name:"Lava Matteo", price:5, speed:"500k/s", rarity:"common", image:"https://placehold.co/600x400?text=Lava+Matteo", desc:"Lava mutation bonus."},
+  {name:"Las Traleritas", price:5, speed:"2.6M/s", rarity:"common", image:"https://placehold.co/600x400?text=Las+Traleritas", desc:"Quick gains."},
+  {name:"La Vaca", price:5, speed:"3M/s", rarity:"common", image:"https://placehold.co/600x400?text=La+Vaca", desc:"Steady moo-vement."},
+  {name:"Tralero Tralla", price:2, speed:"300k/s + Lava", rarity:"common", image:"https://placehold.co/600x400?text=Tralero+Tralla", desc:"Plus lava mutation."},
+  {name:"Chimpanzini Spidernini", price:4, speed:"356k/s", rarity:"common", image:"https://placehold.co/600x400?text=Chimpanzini+Spidernini", desc:"Web-swing speed."},
+  {name:"O Din Din Din Dun", price:2, speed:"75k/s", rarity:"common", image:"https://placehold.co/600x400?text=O+Din+Din+Din+Dun", desc:"Budget starter."},
+  {name:"Trippitropatropa Trippa", price:3, speed:"1.1M/s", rarity:"common", image:"https://placehold.co/600x400?text=Trippitropatropa+Trippa", desc:"Cheeky speed."},
+  {name:"Las Vaquitas Saturnitas (Standard)", price:15, speed:"14.2M/s", rarity:"common", image:"https://placehold.co/600x400?text=Las+Vaquitas+Standard", desc:"Standard version."},
+  {name:"Las Vaquitas Saturnitas (Diamond Mutation)", price:25, speed:"14.3M/s + Diamond", rarity:"rarest", image:"https://placehold.co/600x400?text=Las+Vaquitas+Diamond", desc:"Diamond Mutation."},
+  {name:"Spidernini (1.9M/s Lava)", price:5, speed:"1.9M/s + Lava", rarity:"common", image:"https://placehold.co/600x400?text=Spidernini+1.9M", desc:"Upgraded spidernini."},
+  {name:"Karkerkar Kurkur", price:4, speed:"—", rarity:"common", image:"https://placehold.co/600x400?text=Karkerkar+Kurkur", desc:"Solid mid-tier."},
+  {name:"Argalini Palinini (Shovel)", price:3, speed:"—", rarity:"common", image:"https://placehold.co/600x400?text=Argalini+Palinini", desc:"Also known as the shovel."}
+];
+
+// ====== UTIL ======
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+function sortItems(){ items.sort((a,b)=> (rarityOrder[a.rarity]??9) - (rarityOrder[b.rarity]??9)); }
+function saveAll(){ localStorage.setItem(LS_ITEMS, JSON.stringify(items)); localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }
+
+// ====== RENDER SHOP ======
+const grid = $("#grid");
+function cardBadge(item){
+  if(item.rarity === "rarest") return '<span class="badge gold">Rarest</span>';
+  if(item.rarity === "epic") return '<span class="badge purple">Epic</span>';
+  return '<span class="badge cyan">Common</span>';
+}
+function cardClass(item){
+  return item.rarity === "rarest" ? "rarity-rarest" : item.rarity === "epic" ? "rarity-epic" : "rarity-common";
+}
+function renderShop(){
+  sortItems();
+  grid.innerHTML = "";
+  items.forEach((item, idx)=>{
+    const card = document.createElement("div");
+    card.className = `card ${cardClass(item)}`;
+    card.innerHTML = `
+      ${cardBadge(item)}
+      <div class="img" style="background-image:url('${item.image||''}')"></div>
+      <div class="title">${item.name}</div>
+      <div class="muted">${item.speed}</div>
+      <div class="price">$${Number(item.price).toFixed(2)}</div>
+    `;
+    card.addEventListener("click", ()=> openProduct(idx));
+    grid.appendChild(card);
+  });
+  renderManage();
+}
+
+// ====== OWNER LOCK / PANELS ======
+const ownerBtn = $("#ownerBtn");
+const ownerArea = $("#ownerArea");
+const closeOwner = $("#closeOwner");
+let ownerUnlocked = false;
+
+ownerBtn.addEventListener("click", ()=>{
+  if(!ownerUnlocked){
+    const pass = prompt("Enter owner password:");
+    if(pass !== OWNER_PASS){ alert("Wrong password"); return; }
+    ownerUnlocked = true;
+    // reveal sections & load settings
+    ownerArea.style.display = "grid";
+    $("#cashLink").value = settings.cash;
+    $("#payLink").value = settings.paypal;
+    $("#hookLink").value = settings.webhook;
+  }else{
+    // toggle visibility
+    ownerArea.style.display = ownerArea.style.display === "grid" ? "none" : "grid";
+  }
+});
+closeOwner.addEventListener("click", ()=> ownerArea.style.display = "none");
+
+$("#saveSettings").addEventListener("click", ()=>{
+  settings.cash = $("#cashLink").value.trim();
+  settings.paypal = $("#payLink").value.trim();
+  settings.webhook = $("#hookLink").value.trim();
+  saveAll();
+  alert("Settings saved.");
+});
+
+// Add Brainrot
+$("#addBtn").addEventListener("click", ()=>{
+  const name = $("#addName").value.trim();
+  const price = parseFloat($("#addPrice").value);
+  const speed = $("#addSpeed").value.trim();
+  const rarity = $("#addRarity").value;
+  const image = $("#addImage").value.trim();
+  const desc  = $("#addDesc").value.trim();
+  if(!name || isNaN(price) || !speed || !image){
+    alert("Please fill out Name, Price, Speed, and Image URL.");
+    return;
+  }
+  items.push({name, price, speed, rarity, image, desc});
+  saveAll();
+  $("#addName").value = ""; $("#addPrice").value=""; $("#addSpeed").value="";
+  $("#addRarity").value="common"; $("#addImage").value=""; $("#addDesc").value="";
+  renderShop();
+  alert("Added to shop!");
+});
+
+// Manage list (remove only)
+function renderManage(){
+  const wrap = $("#manageList");
+  if(!wrap) return;
+  wrap.innerHTML = "";
+  items.forEach((it, i)=>{
+    const row = document.createElement("div");
+    row.className = "manage-item";
+    row.innerHTML = `
+      <div><strong>${it.name}</strong> <span class="muted">| ${it.rarity} • ${it.speed} • $${Number(it.price).toFixed(2)}</span></div>
+      <button class="btn btn-ghost" data-i="${i}">Remove</button>
+    `;
+    row.querySelector("button").addEventListener("click", (e)=>{
+      const idx = parseInt(e.currentTarget.getAttribute("data-i"));
+      if(confirm("Remove this item?")){
+        items.splice(idx,1);
+        saveAll();
+        renderShop();
+      }
+    });
+    wrap.appendChild(row);
+  });
+}
+
+// ====== PRODUCT MODAL / PURCHASE ======
+const productModal = $("#productModal");
+const contactModal = $("#contactModal");
+$("#contactBtn").addEventListener("click", ()=> contactModal.style.display = "grid");
+$("#closeContact").addEventListener("click", ()=> contactModal.style.display = "none");
+$("#closeProduct").addEventListener("click", ()=> productModal.style.display = "none");
+
+let currentIndex = -1;
+function openProduct(i){
+  currentIndex = i;
+  const item = items[i];
+  $("#modalImg").src = item.image || "";
+  $("#modalTitle").textContent = item.name;
+  $("#modalRarity").textContent = item.rarity.toUpperCase();
+  $("#modalSpeed").textContent = item.speed;
+  $("#modalPrice").textContent = "$" + Number(item.price).toFixed(2);
+  $("#modalDesc").textContent = item.desc || "";
+  $("#cashLinkBtn").href = settings.cash || "#";
+  $("#payLinkBtn").href  = settings.paypal || "#";
+  productModal.style.display = "grid";
+}
+
+// Ding + Webhook on purchase
+const ding = $("#ding");
+$("#buyBtn").addEventListener("click", async ()=>{
+  if(currentIndex < 0) return;
+  const item = items[currentIndex];
+  const roblox = $("#buyerRoblox").value.trim();
+  const disc = $("#buyerDiscord").value.trim() || "N/A";
+  if(!roblox){ alert("Please enter your Roblox username."); return; }
+
+  try{
+    if(settings.webhook){
+      await fetch(settings.webhook, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          content: `📢 **New Brainrot Purchase**\n👤 Roblox: ${roblox}\n💬 Discord: ${disc}\n📦 Item: ${item.name}\n⚡ Speed: ${item.speed}\n💲 Price: $${Number(item.price).toFixed(2)}`
+        })
+      });
+    }
+  }catch(e){ console.warn("Webhook failed", e); }
+
+  try{ ding.currentTime = 0; ding.play(); }catch(e){}
+  alert("Thanks! Please complete payment and send proof to the owner.");
+  productModal.style.display = "none";
+  // Clear inputs for next time
+  $("#buyerRoblox").value = "";
+  $("#buyerDiscord").value = "";
+});
+
+// ===== Boot =====
+renderShop();
+</script>
+</body>
+</html>
